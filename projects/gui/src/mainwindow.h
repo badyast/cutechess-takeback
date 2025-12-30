@@ -89,6 +89,7 @@ class MainWindow : public QMainWindow
 		void adjudicateWhiteWin();
 		void adjudicateBlackWin();
 		void resignGame();
+		void takebackMove();
 
 	private:
 		struct TabData
@@ -142,6 +143,7 @@ class MainWindow : public QMainWindow
 		QAction* m_adjudicateWhiteWinAct;
 		QAction* m_adjudicateDrawAct;
 		QAction* m_resignGameAct;
+		QAction* m_takebackMoveAct;
 		QAction* m_closeGameAct;
 		QAction* m_saveGameAct;
 		QAction* m_saveGameAsAct;

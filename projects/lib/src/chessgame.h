@@ -87,6 +87,7 @@ class LIB_EXPORT ChessGame : public QObject
 		void onMoveMade(const Chess::Move& move);
 		void onAdjudication(const Chess::Result& result);
 		void onResignation(const Chess::Result& result);
+		bool takeback(int numMoves = 1);
 
 	signals:
 		void humanEnabled(bool);
@@ -105,6 +106,7 @@ class LIB_EXPORT ChessGame : public QObject
 			      Chess::Result result = Chess::Result());
 		void startFailed(ChessGame* game = nullptr);
 		void playersReady();
+		void takebackPerformed(int newMoveCount);
 
 	private slots:
 		void startGame();

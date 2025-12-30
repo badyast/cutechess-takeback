@@ -68,6 +68,12 @@ bool HumanPlayer::isHuman() const
 	return true;
 }
 
+void HumanPlayer::resetPosition(const QVector<Chess::Move>& moves)
+{
+	Q_UNUSED(moves);
+	// Humans see the board directly - no synchronization needed
+}
+
 void HumanPlayer::onHumanMove(const Chess::GenericMove& move,
 			      const Chess::Side& side)
 {

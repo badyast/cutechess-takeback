@@ -234,6 +234,12 @@ void ChessPlayer::clearPonderState()
 {
 }
 
+void ChessPlayer::resetPosition(const QVector<Chess::Move>& moves)
+{
+	Q_UNUSED(moves);
+	// Base implementation does nothing
+}
+
 bool ChessPlayer::areClaimsValidated() const
 {
 	return m_validateClaims;

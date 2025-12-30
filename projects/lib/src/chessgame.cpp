@@ -341,6 +341,59 @@ void ChessGame::onResignation(const Chess::Result& result)
 	stop();
 }
 
+bool ChessGame::takeback(int numMoves)
+{
+	// Validation: game must be active
+	if (m_finished || !m_gameInProgress)
+		return false;
+
+	if (numMoves <= 0 || numMoves > m_moves.size())
+		return false;
+
+	// Only allow takeback if it's the human's turn
+	if (!playerToMove()->isHuman())
+		return false;
+
+	// Pause the game to prevent race conditions
+	bool wasPaused = m_paused;
+	if (!wasPaused)
+		pause();
+
+	// Undo moves from the board
+	for (int i = 0; i < numMoves; i++)
+		m_board->undoMove();
+
+	// Remove moves from history
+	m_moves.resize(m_moves.size() - numMoves);
+
+	// Clean up scores
+	QList<int> keysToRemove;
+	for (int key : m_scores.keys())
+	{
+		if (key >= m_moves.size())
+			keysToRemove.append(key);
+	}
+	for (int key : keysToRemove)
+		m_scores.remove(key);
+
+	// Truncate PGN
+	while (m_pgn->moves().size() > m_moves.size())
+		m_pgn->removeLastMove();
+
+	// Resynchronize players with new position
+	for (int i = 0; i < 2; i++)
+		m_player[i]->resetPosition(m_moves);
+
+	// Emit signal to update UI
+	emit takebackPerformed(m_moves.size());
+
+	// Resume if not paused before
+	if (!wasPaused)
+		resume();
+
+	return true;
+}
+
 void ChessGame::onResultClaim(const Chess::Result& result)
 {
 	if (m_finished)

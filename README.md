@@ -1,4 +1,27 @@
-# Cute Chess
+# Cute Chess - Modified Version with Takeback Feature
+
+> **Note:** This is a modified version of [Cute Chess](https://github.com/cutechess/cutechess) with additional features.
+> All modifications are released under the same GPLv3+ license as the original project.
+
+## Added Features
+
+### Takeback Move Functionality
+This version adds the ability to take back moves during gameplay:
+
+- **Keyboard Shortcut:** `Ctrl+T`
+- **Menu:** Game → Takeback Move
+- **Smart Takeback:** When playing against an engine, automatically takes back both moves (your move + engine response)
+- **Unlimited:** Can take back multiple times to the start position
+- **Human Turn Only:** Takeback is only available when it's the human player's turn
+
+This feature is particularly useful for:
+- Testing chess engines in an interactive way
+- Exploring different variations without restarting the game
+- Learning and experimenting with positions
+
+---
+
+# Original Cute Chess README
 
 ![GitHub CI](https://github.com/cutechess/cutechess/workflows/build%20cutechess/badge.svg)
 
@@ -61,3 +84,7 @@ are released under the MIT License.
 ## Credits
 
 Cute Chess was written by Ilari Pihlajisto, Arto Jonsson and [contributors](https://github.com/cutechess/cutechess/graphs/contributors)
+
+### Modifications
+
+Takeback feature added by badyast (2025)

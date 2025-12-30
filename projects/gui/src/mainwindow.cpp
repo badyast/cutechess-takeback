@@ -178,6 +178,12 @@ void MainWindow::createActions()
 
 	m_resignGameAct = new QAction(tr("Resign"), this);
 
+	m_takebackMoveAct = new QAction(tr("&Takeback Move"), this);
+	m_takebackMoveAct->setShortcut(Qt::CTRL + Qt::Key_T);
+	m_takebackMoveAct->setToolTip(tr("Take back the last move"));
+	m_takebackMoveAct->setEnabled(false);
+	connect(m_takebackMoveAct, SIGNAL(triggered()), this, SLOT(takebackMove()));
+
 	m_quitGameAct = new QAction(tr("&Quit"), this);
 	m_quitGameAct->setMenuRole(QAction::QuitRole);
 	#ifdef Q_OS_WIN32
@@ -298,6 +304,7 @@ void MainWindow::createMenus()
 	m_gameMenu->addAction(m_adjudicateWhiteWinAct);
 	m_gameMenu->addAction(m_adjudicateBlackWinAct);
 	m_gameMenu->addSeparator();
+	m_gameMenu->addAction(m_takebackMoveAct);
 	m_gameMenu->addAction(m_resignGameAct);
 	m_gameMenu->addSeparator();
 	m_gameMenu->addAction(m_quitGameAct);
@@ -629,6 +636,12 @@ void MainWindow::setCurrentGame(const TabData& gameData)
 	if (m_game->boardShouldBeFlipped())
 		m_gameViewer->boardScene()->flip();
 
+	// Connect to moveMade signal to update menus after each move
+	connect(m_game, SIGNAL(moveMade(Chess::GenericMove, QString, QString)),
+		this, SLOT(updateMenus()));
+	connect(m_game, SIGNAL(finished(ChessGame*, Chess::Result)),
+		this, SLOT(updateMenus()));
+
 	updateMenus();
 	updateWindowTitle();
 	unlockCurrentGame();
@@ -944,6 +957,13 @@ void MainWindow::updateMenus()
 	m_adjudicateWhiteWinAct->setEnabled(gameOn);
 	m_adjudicateDrawAct->setEnabled(gameOn);
 	m_resignGameAct->setEnabled(gameOn && isHumanGame);
+
+	// Enable takeback if game is on, there are moves, and it's human's turn
+	bool canTakeback = gameOn
+			&& !m_game.isNull()
+			&& m_game->moves().size() > 0
+			&& m_game->playerToMove()->isHuman();
+	m_takebackMoveAct->setEnabled(canTakeback);
 }
 
 QString MainWindow::nameOnClock(const QString& name, Chess::Side side) const
@@ -1202,6 +1222,24 @@ void MainWindow::resignGame()
 	QMetaObject::invokeMethod(m_game, "onResignation",
 				  Qt::QueuedConnection,
 				  Q_ARG(Chess::Result, result));
+}
+
+void MainWindow::takebackMove()
+{
+	if (m_game.isNull() || m_game->isFinished())
+		return;
+
+	if (!m_game->playerToMove()->isHuman())
+	{
+		QMessageBox::information(this, tr("Takeback"),
+			tr("You can only take back moves on your turn."));
+		return;
+	}
+
+	if (m_game->moves().size() == 0)
+		return;
+
+	m_gameViewer->takeback();
 }
 
 void MainWindow::addDefaultWindowMenu()

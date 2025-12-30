@@ -356,6 +356,40 @@ void XboardEngine::makeMove(const Chess::Move& move)
 	m_nextMove = Chess::Move();
 }
 
+void XboardEngine::resetPosition(const QVector<Chess::Move>& moves)
+{
+	Q_UNUSED(moves);
+
+	// Stop thinking if currently active
+	stopThinking();
+
+	// Clear pondering state
+	clearPonderState();
+
+	// Send updated position to engine using setboard or edit command
+	if (m_ftSetboard)
+	{
+		write("setboard " + board()->fenString());
+	}
+	else
+	{
+		// Fallback to edit command
+		write("edit");
+		write("#"); // clear board on engine
+		const QStringList& whitePieces = board()->pieceList(Chess::Side::White);
+		for (const auto& s: whitePieces)
+			write(s); // set a piece
+		write("c");
+		const QStringList& blackPieces = board()->pieceList(Chess::Side::Black);
+		for (const auto& s: blackPieces)
+			write(s); // set a piece
+		write("."); // finished
+	}
+
+	// Reset next move
+	m_nextMove = Chess::Move();
+}
+
 void XboardEngine::startThinking()
 {
 	setForceMode(false);

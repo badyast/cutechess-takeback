@@ -139,6 +139,12 @@ class LIB_EXPORT ChessPlayer : public QObject
 		/*! Clears the player's pondering state. */
 		virtual void clearPonderState();
 
+		/*!
+		 * Resets the player to a position with the given move history.
+		 * Used for takeback functionality. The default implementation does nothing.
+		 */
+		virtual void resetPosition(const QVector<Chess::Move>& moves);
+
 		/*! Returns true if the player is human. */
 		virtual bool isHuman() const = 0;
 

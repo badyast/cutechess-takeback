@@ -54,9 +54,11 @@ class GameViewer : public QWidget
 
 	public slots:
 		void viewMove(int index, bool keyLeft = false);
+		void takeback();
 
 	signals:
 		void moveSelected(int moveNumber);
+		void takebackRequested(int numMoves);
 
 	private slots:
 		void viewFirstMoveClicked();
@@ -67,6 +69,7 @@ class GameViewer : public QWidget
 
 		void onFenChanged(const QString& fen);
 		void onMoveMade(const Chess::GenericMove& move);
+		void onTakebackPerformed(int newMoveCount);
 
 	private:
 		void viewFirstMove();

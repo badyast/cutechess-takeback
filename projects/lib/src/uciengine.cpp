@@ -307,6 +307,24 @@ void UciEngine::clearPonderState()
 	m_ponderMoveSan.clear();
 }
 
+void UciEngine::resetPosition(const QVector<Chess::Move>& moves)
+{
+	// Stop thinking if currently active
+	if (stopThinking())
+		ping(false);
+
+	// Clear pondering state
+	clearPonderState();
+
+	// Rebuild move string list from the provided moves
+	m_moveStrings.clear();
+	for (const Chess::Move& move : moves)
+		m_moveStrings += " " + board()->moveString(move, Chess::Board::LongAlgebraic);
+
+	// Send updated position to engine
+	sendPosition();
+}
+
 bool UciEngine::isPondering() const
 {
 	return (m_ponderState != NotPondering);

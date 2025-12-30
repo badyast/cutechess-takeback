@@ -160,6 +160,10 @@ void GameViewer::setGame(ChessGame* game)
 		this, SLOT(onMoveMade(Chess::GenericMove)));
 	connect(m_game, SIGNAL(humanEnabled(bool)),
 		m_boardView, SLOT(setEnabled(bool)));
+	connect(this, SIGNAL(takebackRequested(int)),
+		m_game, SLOT(takeback(int)));
+	connect(m_game, SIGNAL(takebackPerformed(int)),
+		this, SLOT(onTakebackPerformed(int)));
 
 	for (int i = 0; i < 2; i++)
 	{
@@ -388,4 +392,50 @@ void GameViewer::onMoveMade(const Chess::GenericMove& move)
 
 	if (m_humanGame)
 		autoFlip();
+}
+
+void GameViewer::takeback()
+{
+	if (m_game.isNull() || m_game->isFinished())
+		return;
+
+	// Determine how many moves to take back
+	int numMoves = 1;
+
+	// If playing against engine, take back 2 moves (human + engine response)
+	if (!m_humanGame && m_moves.size() >= 2)
+		numMoves = 2;
+	else if (!m_humanGame && m_moves.size() == 1)
+		numMoves = 1;
+	else if (m_moves.size() == 0)
+		return;
+
+	emit takebackRequested(numMoves);
+}
+
+void GameViewer::onTakebackPerformed(int newMoveCount)
+{
+	// Synchronize visual board with game board
+	while (m_moves.size() > newMoveCount)
+	{
+		m_boardScene->undoMove();
+		m_moves.removeLast();
+	}
+
+	// Adjust move index to match new game state
+	m_moveIndex = newMoveCount;
+
+	// Update button states
+	m_viewNextMoveBtn->setEnabled(false);
+	m_viewLastMoveBtn->setEnabled(false);
+	m_viewPreviousMoveBtn->setEnabled(m_moveIndex > 0);
+	m_viewFirstMoveBtn->setEnabled(m_moveIndex > 0);
+
+	// Enable board for human input
+	if (!m_game.isNull() && m_game->playerToMove()->isHuman())
+		m_boardView->setEnabled(true);
+
+	// Update slider
+	m_moveNumberSlider->setMaximum(m_moves.count());
+	m_moveNumberSlider->setSliderPosition(m_moveIndex);
 }

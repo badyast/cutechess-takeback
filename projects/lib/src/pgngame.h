@@ -90,6 +90,8 @@ class LIB_EXPORT PgnGame
 		 */
 		void addMove(const MoveData& data, bool addEco = true);
 		void setMove(int ply, const MoveData& data);
+		/*! Removes the last move from the game. Used for takeback functionality. */
+		void removeLastMove();
 
 		/*!
 		 * Creates a board object for viewing or analyzing the game.

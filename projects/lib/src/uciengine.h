@@ -42,6 +42,7 @@ class LIB_EXPORT UciEngine : public ChessEngine
 		virtual QString protocol() const;
 		virtual void startPondering();
 		virtual void clearPonderState();
+		virtual void resetPosition(const QVector<Chess::Move>& moves);
 
 	protected:
 		// Inherited from ChessEngine
